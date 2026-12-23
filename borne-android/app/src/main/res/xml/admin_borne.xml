@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Administrateur de l'appareil : la borne est promue Device Owner à l'installation (dpm set-device-owner). -->
+<device-admin>
+    <uses-policies />
+</device-admin>

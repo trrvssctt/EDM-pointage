@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Version debug uniquement : déclencheur de plantage pour tester la relance (absent de l'APK distribué). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver android:name=".PlantageTest" android:exported="true" />
+    </application>
+</manifest>
