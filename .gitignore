@@ -26,3 +26,4 @@ mobile/expo-env.d.ts
 
 # Déploiement (secrets du VPS)
 deploy/.db.env
+assets-debug/

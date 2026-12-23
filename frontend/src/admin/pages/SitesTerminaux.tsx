@@ -9,7 +9,7 @@ import { enOptions, useHoraires, useServices, useSites, useTerminaux } from "../
 import { useSession } from "../session";
 import type { Terminal, TypeSite } from "../types";
 import { Bouton, Carte, Cellule, Champ, EnTetePage, Encart, Interrupteur, Ligne, MessageErreur, Modale, Pastille,
-  Selection, Tableau, cx, useNotifier } from "../composants/ui";
+  Selection, Tableau, copierTexte, cx, useNotifier } from "../composants/ui";
 import { EtatTerminalPastille, LIBELLES_TYPE_SITE } from "../composants/Etats";
 import { CalibrationIR } from "../composants/AntiFraude";
 import { MisesAJourBornes } from "../composants/MisesAJour";
@@ -249,7 +249,7 @@ function CleTerminal({ terminal: t, onFermer }: { terminal: Terminal; onFermer: 
   const local = /localhost|127\.0\.0\.1/.test(url);
   return (
     <Modale titre={`Clé d’accès ${mobile ? "du téléphone" : "du terminal"} ${t.code}`} onFermer={onFermer}
-      actions={<><Bouton icone={Copy} onClick={() => navigator.clipboard?.writeText(t.cle_api!).then(() => notifier("Clé copiée"))}>Copier la clé</Bouton>
+      actions={<><Bouton icone={Copy} onClick={async () => { const ok = await copierTexte(t.cle_api!); notifier(ok ? "Clé copiée" : (mobile ? "Copie impossible dans ce navigateur : utilisez le QR code" : "Copie impossible : cliquez dans le cadre pour le sélectionner, puis Ctrl+C"), ok ? "succes" : "danger"); }}>Copier la clé</Bouton>
         <Bouton variante={mobile ? "secondaire" : "primaire"} icone={Download} onClick={telecharger}>Fichier de configuration</Bouton></>}>
       <Encart ton="alerte" icone={KeyRound}>Cette clé ne sera plus jamais affichée.{" "}
         {mobile ? "Scannez ce QR code avec l’application terrain, depuis l’écran « Enregistrer l’appareil »."
@@ -258,7 +258,7 @@ function CleTerminal({ terminal: t, onFermer }: { terminal: Terminal; onFermer: 
         aide={local ? "Remplacez localhost par l’adresse IP de ce PC sur le réseau (ex. http://192.168.1.24:8000)." : "Adresse que l’appareil utilisera pour joindre le serveur."} erreur={local && mobile ? "« localhost » n’est pas joignable depuis un téléphone" : undefined} />
       {mobile
         ? <div className="mt-4 flex justify-center"><canvas ref={toile} className="rounded-xl border border-bord" /></div>
-        : <pre className="mt-4 overflow-x-auto rounded-[10px] bg-kiosque p-4 font-mono text-xs text-menu-texte">{config}</pre>}
+        : <pre className="mt-4 select-all overflow-x-auto rounded-[10px] bg-kiosque p-4 font-mono text-xs text-menu-texte">{config}</pre>}
     </Modale>
   );
 }

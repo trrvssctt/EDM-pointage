@@ -308,3 +308,26 @@ export function FournisseurNotifications({ children }: { children: ReactNode }) 
     </ContexteNotif.Provider>
   );
 }
+
+/** Copie un texte dans le presse-papiers. L'API moderne n'existe que sur les pages jugées sûres
+ *  (HTTPS avec certificat valide, ou localhost) : ailleurs, on passe par une zone de texte temporaire. */
+export async function copierTexte(texte: string): Promise<boolean> {
+  try {
+    if (window.isSecureContext && navigator.clipboard) {
+      await navigator.clipboard.writeText(texte);
+      return true;
+    }
+  } catch { /* refusé : on tente la méthode de secours */ }
+  const zone = document.createElement("textarea");
+  zone.value = texte;
+  zone.setAttribute("readonly", "");
+  zone.style.position = "fixed";
+  zone.style.opacity = "0";
+  document.body.appendChild(zone);
+  zone.select();
+  zone.setSelectionRange(0, texte.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch { ok = false; }
+  zone.remove();
+  return ok;
+}

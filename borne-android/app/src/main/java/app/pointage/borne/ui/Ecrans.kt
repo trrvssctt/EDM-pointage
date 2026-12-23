@@ -1,5 +1,6 @@
 package app.pointage.borne.ui
 
+import app.pointage.borne.BuildConfig
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -115,8 +116,6 @@ fun EcranBorne(
                 else -> Color.White.copy(alpha = 0.7f)
             }
             Box(Modifier.width(300.dp).height(390.dp).border(4.dp, couleurOvale, RoundedCornerShape(50)))
-            Text("Aperçu caméra", color = Couleurs.kiosqueTexte, fontSize = 12.sp,
-                modifier = Modifier.align(Alignment.TopStart).padding(16.dp))
         }
         Spacer(Modifier.height(16.dp))
         Column(
@@ -297,6 +296,8 @@ private fun Fermeture(cle: EtatBorne, dureeMs: Long) {
 
 @Composable
 private fun LigneMesures(m: Mesures, score: Float) {
+    // Mesures techniques : utiles au réglage, mais jamais montrées aux agents (le score aiderait à tromper la borne).
+    if (!BuildConfig.DEBUG) return
     Text("Score %.2f · détection %d ms · signature + identification %d ms · total %d ms".format(
         Locale.FRANCE, score, m.detectionMs, m.reconnaissanceMs, m.depuisPresentationMs),
         color = Couleurs.encreDouce, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
