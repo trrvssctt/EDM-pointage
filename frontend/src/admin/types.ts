@@ -74,3 +74,25 @@ export interface DemandeEnrolement {
   vivacite: boolean; controles: string; capture_le: string; recu_le: string; traite_par: string; traite_le: string | null;
   photos?: Record<string, string>;
 }
+
+/** Réglages anti-fraude des bornes Android ; null = valeur par défaut de la borne. */
+export interface ReglagesVivacite {
+  ecart_requis: number | null; images_consecutives: number | null; duree_max_s: number | null;
+  retour_face: boolean | null; amplitude_photo: number | null; defis: ("tourner" | "cligner")[] | null;
+}
+export interface ReglagesIR {
+  actif: boolean | null; obligatoire: boolean | null; decalage_x: number | null; decalage_y: number | null;
+  echelle: number | null; recouvrement_min: number | null; contraste_min: number | null; images_conformes_min: number | null;
+}
+export interface ReglagesAntiFraude { vivacite: ReglagesVivacite; ir: ReglagesIR }
+export interface ReglagesAntiFraudeSortie {
+  defauts: { vivacite: Record<string, unknown>; ir: Record<string, unknown> };
+  communs: ReglagesAntiFraude;
+  terminaux: Record<string, ReglagesAntiFraude>;
+}
+
+/** APK de borne Android déposé pour la mise à jour à distance. */
+export interface VersionBorne {
+  id: number; version_code: number; version: string; sha256: string; taille: number; notes: string;
+  publiee: boolean; deposee_le: string; deposee_par: string; nb_bornes: number;
+}

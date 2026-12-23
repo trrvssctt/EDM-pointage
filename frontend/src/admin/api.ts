@@ -33,11 +33,13 @@ async function requete(methode: string, chemin: string, corps?: unknown): Promis
   const t = jeton.lire();
   let r: Response;
   try {
+    const fichier = corps instanceof Blob;
     r = await fetch(chemin, {
       method: methode,
-      headers: { ...(corps !== undefined ? { "Content-Type": "application/json" } : {}),
+      headers: { ...(fichier ? { "Content-Type": corps.type || "application/octet-stream" }
+          : corps !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(t ? { Authorization: `Bearer ${t}` } : {}) },
-      body: corps !== undefined ? JSON.stringify(corps) : undefined,
+      body: fichier ? corps : corps !== undefined ? JSON.stringify(corps) : undefined,
     });
   } catch {
     throw new ErreurApi("Serveur central injoignable. Vérifiez la connexion réseau.", 0);
@@ -59,6 +61,8 @@ export const api = {
   put: async <T>(chemin: string, corps: unknown): Promise<T> => (await requete("PUT", chemin, corps)).json(),
   patch: async <T>(chemin: string, corps: unknown): Promise<T> => (await requete("PATCH", chemin, corps)).json(),
   delete: async <T>(chemin: string): Promise<T> => (await requete("DELETE", chemin)).json(),
+  /** Envoie un fichier tel quel (corps brut), par exemple un APK de borne. */
+  envoyerFichier: async <T>(chemin: string, fichier: Blob): Promise<T> => (await requete("POST", chemin, fichier)).json(),
   /** Télécharge un fichier (Excel, PDF) en conservant le nom proposé par le serveur. */
   telecharger: async (chemin: string): Promise<string> => {
     const r = await requete("GET", chemin);

@@ -8,9 +8,10 @@ import type { Organisation } from "../types";
 import { Bouton, CaseACocher, Carte, Champ, EnTetePage, Encart, MessageErreur, useNotifier } from "../composants/ui";
 import { Logo } from "../composants/Logo";
 import { appliquerMarque } from "../../commun/marque";
+import { ReglagesAntiFraudeCarte } from "../composants/AntiFraude";
 
 export function Parametres() {
-  const { organisation } = useSession();
+  const { organisation, peut } = useSession();
   const client = useQueryClient();
   const notifier = useNotifier();
   const [v, setV] = useState<Organisation | null>(organisation);
@@ -87,6 +88,7 @@ export function Parametres() {
             <div className="mt-4"><Encart icone={ShieldCheck}>Les gabarits biométriques sont chiffrés (AES) et supprimés dès qu’un administrateur ou la DRH retire l’agent du dispositif.</Encart></div>
           </Carte>
         </div>
+        {peut("sites.gerer") && <div className="xl:col-span-2"><ReglagesAntiFraudeCarte /></div>}
       </div>
     </>
   );

@@ -2,6 +2,12 @@
 from fastapi import FastAPI
 
 DESCRIPTIONS: dict[tuple[str, str], str] = {
+    ("GET", "/api/anti-fraude"): "Réglages anti-fraude des bornes Android : valeurs par défaut, réglages communs et surcharges par borne.",
+    ("PUT", "/api/anti-fraude"): "Réglages anti-fraude communs à toutes les bornes (champ absent : valeur par défaut de la borne).",
+    ("GET", "/api/mises-a-jour"): "APK de borne Android déposés, version publiée et nombre de bornes sur chaque version.",
+    ("POST", "/api/mises-a-jour/{version_id}/publier"): "Publie une version : les bornes plus anciennes l'installent d'elles-mêmes.",
+    ("DELETE", "/api/mises-a-jour/{version_id}"): "Supprime une version déposée non publiée (fichier compris).",
+    ("GET", "/api/terminal/mise-a-jour/apk"): "Téléchargement de l'APK publié par une borne Android (authentifiée par sa clé).",
     ("POST", "/api/auth/connexion"): "Connexion par identifiant, matricule ou e-mail ; renvoie un jeton de session, ou demande le code de vérification en deux étapes.",
     ("POST", "/api/auth/deux-etapes"): "Seconde étape de connexion : vérifie le code à 6 chiffres (TOTP) et ouvre la session.",
     ("GET", "/api/auth/session"): "Utilisateur connecté et droits effectifs de son profil.",

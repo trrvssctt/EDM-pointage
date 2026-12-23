@@ -14,6 +14,7 @@ _DOSSIER = tempfile.mkdtemp(prefix="edm_tests_")
 # (ex. postgresql+psycopg://postgres:motdepasse@127.0.0.1:5432/edm_tests).
 os.environ["EDM_DATABASE_URL"] = os.environ.get("EDM_TEST_DATABASE_URL", f"sqlite:///{_DOSSIER}/test.db")
 os.environ["EDM_CLE_JWT"] = "cle-de-test-uniquement-0123456789abcdef"
+os.environ["EDM_DOSSIER_MISES_A_JOUR"] = f"{_DOSSIER}/mises_a_jour"
 os.environ["EDM_CLE_BIOMETRIE"] = Fernet.generate_key().decode()
 # Les images de test sont des photos planes : la vivacité d'enrôlement est testée à part.
 os.environ["EDM_ENROLEMENT_VIVACITE_OBLIGATOIRE"] = "0"

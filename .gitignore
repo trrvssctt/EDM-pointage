@@ -10,6 +10,7 @@ __pycache__/
 # Secrets et données (ne jamais versionner)
 server/.env
 server/*.db*
+server/mises_a_jour/
 terminal/config/*.json
 terminal/config/tester-iphone.*
 terminal/donnees/

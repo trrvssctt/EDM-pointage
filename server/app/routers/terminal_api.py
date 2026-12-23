@@ -1,15 +1,18 @@
 """API utilisée par les terminaux de pointage (authentification par clé X-Terminal-Key)."""
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi.responses import FileResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from server.app.database import get_db
 from server.app.models import Agent, LotSynchronisation, Pointage, TentativeRejetee, Terminal, TypeAppareil, maintenant
+from server.app.routers.mises_a_jour import chemin as chemin_apk, version_publiee
 from server.app.routers.organisation import organisation
 from server.app.schemas import LotAnnulations, LotPointages, LotTentatives, ResultatSynchro
 from server.app.securite import terminal_courant
+from server.app.services import anti_fraude
 from server.app.services.biometrie import galerie
 
 router = APIRouter(prefix="/api/terminal", tags=["Terminaux de pointage"])
@@ -35,7 +38,9 @@ def configuration(terminal: Terminal = Depends(terminal_courant), db: Session = 
             "site_code": terminal.site.code, "site_nom": terminal.site.libelle_court,
             "heure_serveur": maintenant(), "synchro_demandee": consigne,
             "organisation": {"nom": org.nom, "sigle": org.sigle, "couleur_primaire": org.couleur_primaire,
-                             "couleur_menu": org.couleur_menu, "version_logo": str(org.modifie_le)}}
+                             "couleur_menu": org.couleur_menu, "version_logo": str(org.modifie_le)},
+            # Bornes Android : réglages anti-fraude choisis dans l'administration (vide : défauts de la borne).
+            "anti_fraude": anti_fraude.pour_terminal(db, terminal.id)}
 
 
 @router.get("/logo")
@@ -44,6 +49,25 @@ def logo(_: Terminal = Depends(terminal_courant), db: Session = Depends(get_db))
     if org.logo is None:
         return Response(status_code=204)
     return Response(org.logo, media_type=org.logo_type)
+
+
+@router.get("/mise-a-jour")
+def mise_a_jour(_: Terminal = Depends(terminal_courant), db: Session = Depends(get_db)):
+    """Bornes Android : version publiée dans l'administration (204 si aucune). La borne compare le versionCode
+    au sien et n'installe qu'une version plus récente."""
+    v = version_publiee(db)
+    if v is None:
+        return Response(status_code=204)
+    return {"version_code": v.version_code, "version": v.version, "sha256": v.sha256, "taille": v.taille}
+
+
+@router.get("/mise-a-jour/apk")
+def mise_a_jour_apk(_: Terminal = Depends(terminal_courant), db: Session = Depends(get_db)):
+    v = version_publiee(db)
+    if v is None or not chemin_apk(v).exists():
+        raise HTTPException(404, "Aucune mise à jour publiée")
+    return FileResponse(chemin_apk(v), media_type="application/vnd.android.package-archive",
+                        filename=f"borne-{v.version}.apk")
 
 
 @router.get("/galerie")

@@ -301,3 +301,59 @@ class ResultatSynchro(BaseModel):
     acceptes: list[str]
     doublons: list[str]
     rejetes: dict[str, str]
+
+
+# --- Anti-fraude des bornes Android -------------------------------------------
+# Champs facultatifs : absent = valeur par défaut de la borne. Bornes identiques à celles appliquées par la borne
+# (borne-android, reseau/ParametresJson.kt), qui ramène de toute façon une valeur aberrante dans ces limites.
+class ReglagesVivacite(BaseModel):
+    ecart_requis: float | None = Field(None, ge=0.05, le=0.4, description="Déplacement relatif du nez exigé")
+    images_consecutives: int | None = Field(None, ge=1, le=15)
+    duree_max_s: float | None = Field(None, ge=3, le=30)
+    retour_face: bool | None = None
+    amplitude_photo: float | None = Field(None, ge=0, le=0.3, description="En dessous : visage rigide, fraude")
+    defis: list[str] | None = Field(None, min_length=1)
+
+    @field_validator("defis")
+    @classmethod
+    def _defis_connus(cls, v: list[str] | None) -> list[str] | None:
+        if v is not None and not set(v) <= {"tourner", "cligner"}:
+            raise ValueError("Défis possibles : tourner, cligner")
+        return None if v is None else sorted(set(v), key=["tourner", "cligner"].index)
+
+
+class ReglagesIR(BaseModel):
+    actif: bool | None = None
+    obligatoire: bool | None = Field(None, description="Refuser le pointage si la caméra IR ne répond pas")
+    decalage_x: float | None = Field(None, ge=-0.5, le=0.5)
+    decalage_y: float | None = Field(None, ge=-0.5, le=0.5)
+    echelle: float | None = Field(None, ge=0.3, le=3)
+    recouvrement_min: float | None = Field(None, ge=0, le=1)
+    contraste_min: float | None = Field(None, ge=0, le=128)
+    images_conformes_min: int | None = Field(None, ge=1, le=30)
+
+
+class ReglagesAntiFraude(BaseModel):
+    vivacite: ReglagesVivacite = Field(default_factory=ReglagesVivacite)
+    ir: ReglagesIR = Field(default_factory=ReglagesIR)
+
+
+class ReglagesAntiFraudeSortie(BaseModel):
+    defauts: dict
+    communs: ReglagesAntiFraude
+    terminaux: dict[int, ReglagesAntiFraude]
+
+
+# --- Mises à jour des bornes Android --------------------------------------------
+class VersionBorneSortie(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    version_code: int
+    version: str
+    sha256: str
+    taille: int
+    notes: str
+    publiee: bool
+    deposee_le: datetime
+    deposee_par: str
+    nb_bornes: int = 0  # bornes qui annoncent cette version (en-tête X-Terminal-Version)

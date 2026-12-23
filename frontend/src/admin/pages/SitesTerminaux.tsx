@@ -11,6 +11,8 @@ import type { Terminal, TypeSite } from "../types";
 import { Bouton, Carte, Cellule, Champ, EnTetePage, Encart, Interrupteur, Ligne, MessageErreur, Modale, Pastille,
   Selection, Tableau, cx, useNotifier } from "../composants/ui";
 import { EtatTerminalPastille, LIBELLES_TYPE_SITE } from "../composants/Etats";
+import { CalibrationIR } from "../composants/AntiFraude";
+import { MisesAJourBornes } from "../composants/MisesAJour";
 import { dateIso, heure, lireDate } from "../../commun/format";
 
 interface Lot { date: string; terminal: string; recus: number; doublons: number; rejetes: number }
@@ -92,6 +94,7 @@ export function SitesTerminaux() {
               ))}
             </Tableau>
           </Carte>
+          {admin && <MisesAJourBornes />}
           {admin && <Referentiels />}
         </div>
         {choisi && <PanneauSynchro terminal={choisi} admin={admin} onCle={setCle} />}
@@ -169,6 +172,7 @@ function PanneauSynchro({ terminal: t, admin, onCle }: { terminal: Terminal; adm
             onClick={() => confirm("Générer une nouvelle clé ? L’ancienne sera immédiatement invalidée.") && nouvelleCle.mutate()}>Nouvelle clé</Bouton>
         </div>
       )}
+      {admin && t.type === "BORNE" && <CalibrationIR terminalId={t.id} />}
     </Carte>
   );
 }

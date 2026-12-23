@@ -23,3 +23,5 @@ if not CLE_JWT or not CLE_BIOMETRIE:
         "EDM_CLE_JWT et EDM_CLE_BIOMETRIE doivent être définies (server/.env). "
         "Lancez ./setup.sh pour les générer."
     )
+# APK des bornes Android déposés dans l'administration (mise à jour à distance), hors de la base.
+DOSSIER_MISES_A_JOUR = Path(os.environ.get("EDM_DOSSIER_MISES_A_JOUR", RACINE_SERVEUR / "mises_a_jour"))

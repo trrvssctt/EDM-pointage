@@ -83,3 +83,13 @@ ln -sf /etc/nginx/sites-available/edm-pointage-https /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx
 certbot --nginx -d pointage.mon-domaine.ml      # certificat Let's Encrypt et redirection HTTPS
 ```
+
+## 6. Mises à jour des bornes Android
+
+Les APK déposés dans l'administration (*Sites et terminaux → Mises à jour des bornes Android*) sont rangés dans
+`server/mises_a_jour/` (ou `EDM_DOSSIER_MISES_A_JOUR`), hors de la base et du dépôt : à inclure dans les
+sauvegardes. Le dépôt d'un APK (≈ 60 Mo) passe par une exception de taille dans `nginx-edm-pointage-proxy.conf`
+(`location = /api/mises-a-jour`) : après une mise à jour de ce fichier, `nginx -t && systemctl reload nginx`.
+
+Les bornes n'installent qu'un APK plus récent et **signé avec la même clé** qu'elles (voir `borne-android/README.md`) :
+cette clé ne se trouve pas sur le serveur et doit être sauvegardée à part.

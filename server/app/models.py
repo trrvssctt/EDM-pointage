@@ -288,3 +288,32 @@ class JournalAudit(Base):
     action: Mapped[str] = mapped_column(String(60))
     details: Mapped[str] = mapped_column(Text, default="")
     adresse_ip: Mapped[str] = mapped_column(String(45), default="")
+
+
+class ReglagesAntiFraude(Base):
+    """Réglages anti-fraude des bornes Android (vivacité, infrarouge), transmis dans /api/terminal/configuration.
+    terminal_id NULL : réglages communs à toutes les bornes ; sinon surcharge propre à une borne (calibration IR).
+    Seules les valeurs choisies par l'administrateur sont stockées : les autres gardent le défaut de la borne."""
+    __tablename__ = "reglages_anti_fraude"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    terminal_id: Mapped[int | None] = mapped_column(ForeignKey("terminaux.id", ondelete="CASCADE"), unique=True,
+                                                    nullable=True)
+    donnees: Mapped[str] = mapped_column(Text, default="{}")  # JSON {"vivacite": {...}, "ir": {...}}
+    modifie_le: Mapped[datetime] = mapped_column(DateTime, default=maintenant, onupdate=maintenant)
+    modifie_par: Mapped[str] = mapped_column(String(120), default="")
+
+
+class VersionBorne(Base):
+    """APK de la borne Android déposé pour la mise à jour à distance. Une seule version publiée à la fois :
+    les bornes plus anciennes l'installent d'elles-mêmes (GET /api/terminal/mise-a-jour)."""
+    __tablename__ = "versions_borne"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    version_code: Mapped[int] = mapped_column(Integer, unique=True)
+    version: Mapped[str] = mapped_column(String(40))
+    sha256: Mapped[str] = mapped_column(String(64))
+    taille: Mapped[int] = mapped_column(Integer)
+    fichier: Mapped[str] = mapped_column(String(120))
+    notes: Mapped[str] = mapped_column(String(500), default="")
+    publiee: Mapped[bool] = mapped_column(Boolean, default=False)
+    deposee_le: Mapped[datetime] = mapped_column(DateTime, default=maintenant)
+    deposee_par: Mapped[str] = mapped_column(String(120), default="")
